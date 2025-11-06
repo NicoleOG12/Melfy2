@@ -9,11 +9,10 @@ body {
     font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
     line-height: 1.6;
     color: #333;
-    padding-top: 80px; /* Compensa header fixo */
     min-height: 100vh;
 }
 
-.container {
+.container-header-and-footer {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 20px;
@@ -444,6 +443,10 @@ body {
 
 .heart-icon {
     color: #dc2626;
+}
+
+main {
+    padding-top: 80px;
 }
 
 /* ===== ANIMAÇÕES ===== */

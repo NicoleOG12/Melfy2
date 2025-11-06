@@ -2,7 +2,6 @@
   display: flex;
   justify-content: center;
   padding: 10px;
-  padding-top: 80px;
 }
   
 .search-bar input {
@@ -73,11 +72,6 @@
   justify-content: space-between;
 }
 
-.headerNovidade {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 0;
-}
 
 .logoLoja {
   width: 50px;

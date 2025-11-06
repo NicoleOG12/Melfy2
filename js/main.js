@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== HEADER COMPONENT =====
     const headerNaoLogado = `
         <header class="melfy-header">
-            <div class="container">
+            <div class="container-header-and-footer">
                 <div class="header-content">
                     <!-- Logo -->
                     <a href="${baseURL}index.html" class="header-logo">
@@ -52,57 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
         </header>
     `;
 
-    const headerConfeiteira = `
-        <header class="melfy-header">
-            <div class="container">
-                <div class="header-content">
-                    <!-- Logo -->
-                    <a href="${baseURL}index.html" class="header-logo">
-                        <img src="${baseURL}${baseURL}assents/img/Logo/logo-melfy-dark.svg" alt="Melfy" class="logo-image">
-                    </a>
-
-                    <!-- Navegação Desktop Confeiteira -->
-                    <nav class="nav-desktop">
-                        <a href="${baseURL}pages/confeiteira/adicionarProdutos.html" class="nav-link">Novo Produto</a>
-                        <a href="${baseURL}pages/confeiteira/meusProdutos.html" class="nav-link">Meus Produtos</a>
-                        <a href="${baseURL}pages/confeiteira/pedidos.html" class="nav-link">Pedidos</a>
-                        <a href="${baseURL}pages/confeiteira/painelADM.html" class="nav-link">Painel</a>
-                        
-                        <div style="margin-left: 20px; padding-left: 20px; border-left: 1px solid #92400e;">
-                            <a href="${baseURL}pages/cliente/perfil.html" class="user-profile">
-                                <div class="user-avatar">
-                                    <i class="fas fa-user"></i>
-                                </div>
-                                <span class="user-name">${confeiteiraLogada?.nome || 'Confeiteira'}</span>
-                            </a>
-                        </div>
-                    </nav>
-
-                    <!-- Menu Mobile Confeiteira -->
-                    <button class="mobile-menu-toggle" id="mobileMenuToggle">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                </div>
-
-                <!-- Menu Mobile Confeiteira -->
-                <div class="mobile-menu" id="mobileMenu">
-                    <nav class="mobile-nav">
-                        <a href="${baseURL}pages/confeiteira/adicionarProdutos.html" class="mobile-nav-link">Novo Produto</a>
-                        <a href="${baseURL}pages/confeiteira/meusProdutos.html" class="mobile-nav-link">Meus Produtos</a>
-                        <a href="${baseURL}pages/confeiteira/pedidos.html" class="mobile-nav-link">Pedidos</a>
-                        <a href="${baseURL}pages/confeiteira/painelADM.html" class="mobile-nav-link">Painel</a>
-                        <a href="${baseURL}pages/cliente/perfil.html" class="mobile-nav-link btn-mobile">
-                            <i class="fas fa-user"></i> Meu Perfil
-                        </a>
-                    </nav>
-                </div>
-            </div>
-        </header>
-    `;
-
     const headerLogado = `
         <header class="melfy-header">
-            <div class="container">
+            <div class="container-header-and-footer">
                 <div class="header-content">
                     <!-- Logo -->
                     <a href="${baseURL}index.html" class="header-logo">
@@ -149,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== FOOTER COMPONENT =====
     const footerTemplate = `
         <footer class="melfy-footer">
-            <div class="container">
+            <div class="container-header-and-footer">
                 <div class="footer-grid">
                     <!-- Brand -->
                     <div class="footer-brand">
