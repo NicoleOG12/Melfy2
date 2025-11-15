@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="./css/login.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=
+        , initial-scale=1.0">
+        <title>Document</title>
+    </head>
+    <body>
+        <a href="#" id="btn-confeiteira">Logar como confeiteira</a>
+    </body>
+    </html>
+<script type="module">
+  import { openLoginModal } from './js/login.js';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('btn-confeiteira');
+    if (!btn) return console.warn('btn-confeiteira não encontrado');
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); 
+      openLoginModal('confeiteira');
+    });
+  });
+</script>
+</body>
+</html>

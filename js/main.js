@@ -1,4 +1,5 @@
 import { carregarTodosOsDados } from './dicionario.js';
+import { openLoginModal } from "./login.js";
 
 document.addEventListener('DOMContentLoaded', () => {
   const baseURL = window.location.origin + "/";
@@ -47,9 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <i class="fas fa-user"></i>
                             </button>
                             <div class="user-dropdown-menu" id="userDropdownMenu">
-                                <a href="${baseURL}pages/confeiteira/login.html" class="user-dropdown-item">Sou confeiteira</a>
-                                <a href="${baseURL}pages/login.html" class="user-dropdown-item">Sou cliente</a>
-                                <a href="${baseURL}pages/login.html" class="user-dropdown-item">Sou entregador</a>
+                                <a href="#" class="user-dropdown-item" id="btnLoginConfeiteira">Sou confeiteira</a>
+                                <a href="#" class="user-dropdown-item" id="btnLoginCliente">Sou cliente</a>
+                                <a href="#" class="user-dropdown-item" id="btnLoginEntregador">Sou entregador</a>
                             </div>
                         </div>
                         <button class="mobile-menu-toggle" id="mobileMenuToggle">
@@ -269,4 +270,45 @@ document.addEventListener('DOMContentLoaded', () => {
       observer.observe(document.body, { childList: true, subtree: true });
     }
   }
+
+
+
+
+
+  // botoes do modal
+
+function conectarBotoesLogin() {
+  const btnConfeiteira = document.querySelector("#btnLoginConfeiteira");
+  const btnCliente = document.querySelector("#btnLoginCliente");
+  const btnEntregador = document.querySelector("#btnLoginEntregador");
+
+  if (btnConfeiteira) {
+    btnConfeiteira.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLoginModal("confeiteira");
+    });
+  }
+
+  if (btnCliente) {
+    btnCliente.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLoginModal("cliente");
+    });
+  }
+
+  if (btnEntregador) {
+    btnEntregador.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLoginModal("entregador");
+    });
+  }
+}
+
+
 });
+
+
+
