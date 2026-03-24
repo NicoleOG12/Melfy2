@@ -61,9 +61,10 @@ export default function Doces() {
   useEffect(() => {
     async function fetchData() {
       try {
+        const API_URL= 'https://melfy-backend-production.up.railway.app'
         const [resProd, resLojas] = await Promise.all([
-          fetch('/api/produtos'),
-          fetch('/api/lojas/fetchAll')
+          fetch(`${API_URL}/produtos`),
+          fetch(`${API_URL}/lojas/fetchAll`)
         ]);
         const dataProd = await resProd.json();
         const dataLojas = await resLojas.json();
