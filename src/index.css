@@ -1,125 +1,121 @@
-/* @tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
-@layer base {
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  
-  body {
-    font-family: 'Nunito', sans-serif;
-    background-color: #FFF9E6; 
-    color: #754F1F; 
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
+/* Tailwind CSS v4 @theme block (might cause false positive warnings in some IDEs) */
+@theme {
+  --color-mellow-yellow-100: #FFF9E6;
+  --color-mellow-yellow-200: #FFF0B3;
+  --color-mellow-yellow-300: #FFE680;
+  --color-mellow-yellow-400: #FFDD4D;
+  --color-mellow-yellow-500: #FFD11A;
+  --color-mellow-yellow-600: #E6BC00;
+  --color-mellow-yellow-700: #B38F00;
 
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #FFF9E6; 
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #D9BB95; 
-    border-radius: 4px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #BA8540; 
-  }
-}
+  --color-cosy-brown-100: #F5EEE6;
+  --color-cosy-brown-200: #E8D5C0;
+  --color-cosy-brown-300: #D9BB95;
+  --color-cosy-brown-400: #C9A06A;
+  --color-cosy-brown-500: #BA8540;
+  --color-cosy-brown-600: #9C6A2D;
+  --color-cosy-brown-700: #754F1F;
 
-@layer components {
-  .melfy-header {
-    background: white;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    padding: 1rem 0;
-  }
-  
-  .container-header-and-footer {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1rem;
-  }
-  
-  .header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  --color-sweet-pink: #FFB6C1;
+  --color-cream: #FFFDD0;
 
-  .nav-desktop {
-    display: none;
-    gap: 2rem;
-  }
-  
-  @media (min-width: 768px) {
-    .nav-desktop {
-      display: flex;
+  --font-nunito: "Nunito", sans-serif;
+  --font-delius: "Delius", cursive;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-slow: pulse 3s ease-in-out infinite;
+  --animate-wiggle: wiggle 1s ease-in-out infinite;
+  --animate-bounce-slow: bounce-slow 2s infinite;
+
+  @keyframes float {
+
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+
+    50% {
+      transform: translateY(-20px);
     }
   }
 
-  .nav-link {
-    font-weight: 700;
-    color: #9C6A2D;
-    text-decoration: none;
-    transition: color 0.3s;
-  }
-  .nav-link:hover {
-    color: #FFB700;
+  @keyframes bounce-slow {
+
+    0%,
+    100% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+    }
+
+    50% {
+      transform: translateY(-15px);
+      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
   }
 
-  .melfy-footer {
-    background-color: #FFF0B3;
-    padding: 4rem 0 2rem;
-    margin-top: auto;
+  @keyframes wiggle {
+
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+}
+
+:root {
+  font-family: var(--font-nunito);
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-mellow-yellow-100);
+  color: var(--color-cosy-brown-700);
+}
+
+@layer base {
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-delius);
   }
 
-  .product-card:hover .product-image {
-      transform: scale(1.05) rotate(1deg);
+  button {
+    cursor: pointer;
   }
-  
-  .heart-beat {
-      animation: heartBeat 1.5s ease-in-out infinite;
-  }
-  
-  @keyframes heartBeat {
-      0% { transform: scale(1); }
-      14% { transform: scale(1.1); }
-      28% { transform: scale(1); }
-      42% { transform: scale(1.1); }
-      70% { transform: scale(1); }
-  }
-  
-  .carousel-container {
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-  }
-  
-  .carousel-container::-webkit-scrollbar {
-      display: none;
-  }
-  
-  .carousel-track {
-      display: flex;
-      gap: 1rem;
-      padding-bottom: 1rem;
-  }
-  
-  .carousel-slide {
-      flex: 0 0 auto;
-      width: 85%;
-      scroll-snap-align: start;
-  }
-} */
+}
+
+/* Custom Scrollbar Utility */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-mellow-yellow-200);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-mellow-yellow-400);
+}
+
+/* For Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-mellow-yellow-200) transparent;
+}

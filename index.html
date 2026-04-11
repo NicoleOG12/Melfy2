@@ -1,16 +1,32 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
+
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/assents/favicon/favicon-16x16.png" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Melfy - Doces feitos com amor ♡</title>
-    <link href="https://fonts.googleapis.com/css2?family=Delius&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  </head>
-  
-  <body>
+
+    <!-- Font Optimization -->
+    <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=Delius&family=Nunito:wght@300;400;700;800&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Delius&family=Nunito:wght@300;400;700;800&display=swap"
+        media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Delius&family=Nunito:wght@300;400;700;800&display=swap">
+    </noscript>
+
+    <!-- Preload LCP Asset -->
+    <link rel="preload" as="image" href="/assets/img/Home/bolo.svg" fetchpriority="high">
+</head>
+
+<body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+</body>
+
 </html>

@@ -1,303 +1,366 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import '../styles/doces.css';
-import type { Produto, Loja } from '../types/doce';
-import SearchBar from '../components/SearchBar';
-import ProdutoCard from '../components/ProdutoCard';
-import ProdutoModal from '../components/ProdutoModal';
+import React, { useState, useMemo } from 'react';
+import { useProductsController } from '../controllers/useProducts';
+import { useCategoriesController } from '../controllers/useCategories';
+import type { Product, Category } from '../types';
+import SearchBar from '../components/features/SearchBar';
+import ProductCard from '../components/features/ProductCard';
+import { Store, RotateCcw, FilterX, SlidersHorizontal, ArrowUpDown, Tag, Banknote, X } from 'lucide-react';
 
-const QUERIDINHOS = [
-  { nome: "Morango do Amor", img: "Morango do Amor.svg", style: { width: "38px" } },
-  { nome: "Chocolate de Dubai", img: "Chocolate de Dubai.svg", style: { width: "45px" } },
-  { nome: "Bomba de Morango", img: "Bomba de Morango.svg", style: { width: "35px" } },
-  { nome: "Cake Pop", img: "Cake Pop.svg" },
-  { nome: "Brigadeiro", img: "Brigadeiro.svg" },
-  { nome: "Beijinho", img: "Beijinho.svg" },
-  { nome: "Quindim", img: "Quindim.svg" },
-  { nome: "Bolo de Pote", img: "Bolo de Pote.svg" },
-  { nome: "Brownie", img: "Brownie.svg" },
-  { nome: "Churros", img: "Churros.svg" },
-  { nome: "Açaí", img: "Açai.svg" },
-  { nome: "Donuts", img: "Donuts.svg" },
-  { nome: "Cone Recheado", img: "Cone.svg" },
-];
+const Doces: React.FC = () => {
+    const { products, loading: productsLoading } = useProductsController(100);
+    const { categories } = useCategoriesController();
 
-const CATEGORIAS = [
-  { nome: "Alfajor", img: "Alfajor.svg" },
-  { nome: "Banoffe", img: "Banoffe.svg", style: { width: "40px" } },
-  { nome: "Bolo", img: "Bolo.svg" },
-  { nome: "Bombons", img: "Bombons.svg", style: { width: "44px" } },
-  { nome: "Cheescake", img: "Cheescake.svg", style: { width: "40px" } },
-  { nome: "Cookies", img: "Cookies.svg", style: { width: "58px" } },
-  { nome: "Croissant Recheado", img: "Croissant Recheado.svg", style: { width: "44px" } },
-  { nome: "Cupcakes", img: "Cupcake.svg" },
-  { nome: "Donuts", img: "Donuts.svg" },
-  { nome: "Éclair", img: "Éclair.svg" },
-  { nome: "Macarons", img: "Macarons.svg" },
-  { nome: "Mousse", img: "Mousse.svg" },
-  { nome: "Palha Italiana", img: "Palha Italiana.svg" },
-  { nome: "Pavê", img: "Pavê.svg", style: { width: "38px" } },
-  { nome: "Petit Gateu", img: "Petit Gateu.svg" },
-  { nome: "Pudim", img: "Pudim.svg" },
-  { nome: "Rocambole", img: "Romcabole.svg" },
-  { nome: "Sonho", img: "Sonho.svg" },
-  { nome: "Tiramisu", img: "Tiramisu.svg" },
-  { nome: "Torta", img: "Torta.svg" }
-];
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+    const [selectedPriceRange, setSelectedPriceRange] = useState<string | null>(null);
+    const [sortBy, setSortBy] = useState('relevant'); // relevant, price-low, price-high
+    const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
-export default function Doces() {
-  const navigate = useNavigate();
-  const [produtosOriginal, setProdutosOriginal] = useState<Produto[]>([]);
-  const [produtosRendered, setProdutosRendered] = useState<Produto[]>([]);
-  const [lojas, setLojas] = useState<Loja[]>([]);
-  const [searchText, setSearchText] = useState("");
-  const [loading, setLoading] = useState(true);
-  
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);
-  const [selectedLoja, setSelectedLoja] = useState<Loja | null>(null);
-  const [showCartAnim, setShowCartAnim] = useState(false);
+    const priceRanges = [
+        { label: 'Até R$ 20', min: 0, max: 20 },
+        { label: 'R$ 20 - R$ 50', min: 20, max: 50 },
+        { label: 'R$ 50 - R$ 100', min: 50, max: 100 },
+        { label: 'Acima de R$ 100', min: 100, max: Infinity },
+    ];
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const API_URL= 'https://melfy-backend-production.up.railway.app'
-        const [resProd, resLojas] = await Promise.all([
-          fetch(`${API_URL}/produtos`),
-          fetch(`${API_URL}/lojas/fetchAll`)
-        ]);
-        const dataProd = await resProd.json();
-        const dataLojas = await resLojas.json();
-        
-        const prod = dataProd.result || [];
-        const funcLojas = dataLojas.result || [];
-        
-        prod.sort((a: Produto, b: Produto) => new Date(a.datahora || "").getTime() - new Date(b.datahora || "").getTime());
-        const maisAntigos = prod.slice(0, 45);
-        const restantes = prod.slice(45);
-        const antigosAleatorios = maisAntigos.sort(() => 0.5 - Math.random());
-        restantes.sort((a: Produto, b: Produto) => new Date(b.datahora || "").getTime() - new Date(a.datahora || "").getTime());
-        
-        const ordenados = [...antigosAleatorios, ...restantes];
+    const filteredProducts = useMemo(() => {
+        let result = products.filter(product => {
+            const matchesSearch = product.nome.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (product.descricao && product.descricao.toLowerCase().includes(searchQuery.toLowerCase()));
+            const matchesCategory = !selectedCategory ||
+                (product.categorias && product.categorias.includes(selectedCategory)) ||
+                (product.categoria === selectedCategory);
 
-        setProdutosOriginal(ordenados);
-        setProdutosRendered(ordenados);
-        setLojas(funcLojas);
-      } catch (err) {
-        console.error("Erro ao carregar doces:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
-  }, []);
+            let matchesPrice = true;
+            if (selectedPriceRange) {
+                const range = priceRanges.find(r => r.label === selectedPriceRange);
+                if (range) {
+                    const price = Number(product.valor_uni || product.preco || 0);
+                    matchesPrice = price >= range.min && price <= range.max;
+                }
+            }
 
-  const handleSearch = () => {
-    const text = searchText.toLowerCase();
-    const filtrados = produtosOriginal.filter(p => 
-      (p.nome && p.nome.toLowerCase().includes(text)) || 
-      (p.descricao && p.descricao.toLowerCase().includes(text))
+            return matchesSearch && matchesCategory && matchesPrice;
+        });
+
+        // Sorting logic
+        if (sortBy === 'price-low') {
+            result.sort((a, b) => Number(a.valor_uni || a.preco || 0) - Number(b.valor_uni || b.preco || 0));
+        } else if (sortBy === 'price-high') {
+            result.sort((a, b) => Number(b.valor_uni || b.preco || 0) - Number(a.valor_uni || a.preco || 0));
+        }
+
+        return result;
+    }, [products, searchQuery, selectedCategory, selectedPriceRange, sortBy]);
+
+
+    return (
+        <main className="min-h-screen pb-20 bg-mellow-yellow-100">
+
+
+            <div className="container mx-auto px-5 mt-8 mb-8">
+                <div className="bg-white rounded-[3.5rem] p-10 md:p-14 shadow-sm border border-cosy-brown-100/50 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-mellow-yellow-100/40 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+                    <div className="relative z-10 max-w-2xl">
+                        <h1 className="text-4xl md:text-5xl font-black text-cosy-brown-700 font-delius mb-4 leading-tight">
+                            Encontre a <span className="text-sweet-pink">doçura</span> perfeita
+                        </h1>
+                        <p className="text-lg text-cosy-brown-500 font-medium">
+                            Explore nossa seleção artesanal de doces feitos com carinho pelas melhores confeitarias da região.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+            <section className="container mx-auto px-5">
+                <div className="flex flex-col lg:flex-row gap-10">
+
+                    <aside className="hidden lg:block w-72 shrink-0 self-start sticky top-36">
+                        <div className="bg-white rounded-[2.5rem] p-5 border border-cosy-brown-100/50 shadow-sm">
+                            <div className="flex items-center gap-2 mb-4 text-cosy-brown-700">
+                                <SlidersHorizontal className="w-5 h-5" />
+                                <h4 className="font-black text-lg font-delius">Filtrar por</h4>
+                            </div>
+
+
+                            <div className="mb-4 p-1 bg-mellow-yellow-50 rounded-2xl border border-mellow-yellow-100">
+                                <SearchBar
+                                    value={searchQuery}
+                                    onChange={setSearchQuery}
+                                    onSearch={() => { }}
+                                />
+                            </div>
+
+
+                            <div className="mb-4">
+                                <div className="flex items-center gap-2 mb-2 text-cosy-brown-600">
+                                    <Tag className="w-4 h-4" />
+                                    <span className="font-black text-[10px] uppercase tracking-widest text-cosy-brown-400">Categorias</span>
+                                </div>
+                                <div className="flex flex-col gap-1 max-h-[140px] overflow-y-auto pr-3 pb-2 custom-scrollbar">
+                                    <button
+                                        onClick={() => setSelectedCategory(null)}
+                                        className={`text-left px-4 py-1.5 rounded-xl text-sm transition-all font-bold ${!selectedCategory ? 'bg-mellow-yellow-400 text-cosy-brown-800' : 'text-cosy-brown-400 hover:bg-mellow-yellow-50 hover:text-cosy-brown-700'}`}
+                                    >
+                                        Todas
+                                    </button>
+                                    {categories.map((cat: Category) => (
+                                        <button
+                                            key={cat.id_categoria}
+                                            onClick={() => setSelectedCategory(cat.nome)}
+                                            className={`text-left px-4 py-1.5 rounded-xl text-sm transition-all font-bold ${selectedCategory === cat.nome ? 'bg-mellow-yellow-400 text-cosy-brown-800' : 'text-cosy-brown-400 hover:bg-mellow-yellow-50 hover:text-cosy-brown-700'}`}
+                                        >
+                                            {cat.nome}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+
+                            <div className="mb-4">
+                                <div className="flex items-center gap-2 mb-2 text-cosy-brown-600">
+                                    <Banknote className="w-4 h-4" />
+                                    <span className="font-black text-[10px] uppercase tracking-widest text-cosy-brown-400">Preço</span>
+                                </div>
+                                <div className="flex flex-col gap-1 max-h-[140px] overflow-y-auto pr-3 pb-2 custom-scrollbar">
+                                    {priceRanges.map(range => (
+                                        <button
+                                            key={range.label}
+                                            onClick={() => setSelectedPriceRange(selectedPriceRange === range.label ? null : range.label)}
+                                            className={`text-left px-4 py-1.5 rounded-xl text-sm transition-all font-bold ${selectedPriceRange === range.label ? 'bg-mellow-yellow-400 text-cosy-brown-800' : 'text-cosy-brown-400 hover:bg-mellow-yellow-50 hover:text-cosy-brown-700'}`}
+                                        >
+                                            {range.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+
+                            {(selectedCategory || selectedPriceRange || searchQuery) && (
+                                <button
+                                    onClick={() => {
+                                        setSelectedCategory(null);
+                                        setSelectedPriceRange(null);
+                                        setSearchQuery('');
+                                    }}
+                                    className="w-full mt-1 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-sweet-pink py-2.5 rounded-xl border border-pink-100 hover:bg-pink-50 transition-all active:scale-95"
+                                >
+                                    <FilterX className="w-4 h-4" />
+                                    Limpar Tudo
+                                </button>
+                            )}
+                        </div>
+                    </aside>
+
+
+                    <div className="flex-1">
+
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                            <div className="flex items-center gap-4">
+                                <div className="p-3 bg-white rounded-2xl border border-cosy-brown-100 lg:hidden shadow-sm">
+                                    <button
+                                        onClick={() => setIsFilterDrawerOpen(true)}
+                                        className="text-cosy-brown-700 hover:text-sweet-pink transition-colors"
+                                    >
+                                        <SlidersHorizontal className="w-6 h-6" />
+                                    </button>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-black text-cosy-brown-300 uppercase tracking-widest mb-1">Resultados</p>
+                                    <h3 className="text-xl font-black text-cosy-brown-800 font-delius">
+                                        {filteredProducts.length} {filteredProducts.length === 1 ? 'docinho' : 'docinhos'}
+                                    </h3>
+                                </div>
+                            </div>
+
+
+                            <div className="flex-1 max-w-md lg:hidden">
+                                <SearchBar
+                                    value={searchQuery}
+                                    onChange={setSearchQuery}
+                                    onSearch={() => { }}
+                                />
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                <div className="relative group">
+                                    <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-2xl border border-cosy-brown-100 text-sm font-bold text-cosy-brown-600 shadow-sm cursor-pointer hover:border-mellow-yellow-400 transition-all">
+                                        <ArrowUpDown className="w-4 h-4 text-sweet-pink" />
+                                        <span className="text-cosy-brown-300 uppercase text-[10px] font-black tracking-widest">Ordenar</span>
+                                        <select
+                                            value={sortBy}
+                                            onChange={(e) => setSortBy(e.target.value)}
+                                            className="bg-transparent border-none outline-none focus:ring-0 cursor-pointer pr-4 text-cosy-brown-700 font-black appearance-none"
+                                        >
+                                            <option value="relevant">Queridinhos</option>
+                                            <option value="price-low">Baratinhos</option>
+                                            <option value="price-high">Premium</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        {productsLoading ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+                                {[1, 2, 3, 4, 5, 6].map(i => (
+                                    <div key={i} className="h-[450px] bg-white rounded-[2.5rem] p-4 border border-cosy-brown-100/50 flex flex-col gap-4">
+                                        <div className="w-full h-64 bg-cosy-brown-50 animate-pulse rounded-[2rem]" />
+                                        <div className="h-6 w-3/4 bg-cosy-brown-50 animate-pulse rounded-lg" />
+                                        <div className="h-4 w-full bg-cosy-brown-50 animate-pulse rounded-lg" />
+                                        <div className="mt-auto flex justify-between px-2">
+                                            <div className="h-8 w-24 bg-cosy-brown-50 animate-pulse rounded-lg" />
+                                            <div className="h-10 w-10 bg-cosy-brown-50 animate-pulse rounded-full" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : filteredProducts.length === 0 ? (
+                            <div className="text-center py-24 bg-white rounded-[3.5rem] border border-cosy-brown-100 shadow-sm overflow-hidden relative">
+                                <div className="absolute top-0 left-0 w-full h-2 bg-mellow-yellow-400" />
+                                <div className="bg-mellow-yellow-50 w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
+                                    <Store className="w-14 h-14 text-mellow-yellow-600 animate-bounce" />
+                                </div>
+                                <h4 className="text-3xl font-black text-cosy-brown-800 mb-3 font-delius">Nenhum docinho por aqui...</h4>
+                                <p className="text-lg text-cosy-brown-400 mb-10 max-w-sm mx-auto font-medium">
+                                    Não encontramos resultados para sua busca. Que tal tentar outros filtros?
+                                </p>
+                                <button
+                                    onClick={() => {
+                                        setSelectedCategory(null);
+                                        setSelectedPriceRange(null);
+                                        setSearchQuery('');
+                                        setSortBy('relevant');
+                                    }}
+                                    className="inline-flex items-center gap-3 px-12 py-5 bg-cosy-brown-800 hover:bg-sweet-pink text-white rounded-2xl font-black transition-all shadow-xl hover:-translate-y-1 active:scale-95 uppercase tracking-widest text-xs"
+                                >
+                                    <RotateCcw className="w-5 h-5" />
+                                    Reiniciar busca
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+                                {filteredProducts.map((product: Product) => (
+                                    <div key={product.id_produto}>
+                                        <ProductCard product={product} />
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </section>
+
+
+            {isFilterDrawerOpen && (
+                <div className="fixed inset-0 z-[100] lg:hidden">
+                    <div className="absolute inset-0 bg-cosy-brown-900/40 backdrop-blur-md" onClick={() => setIsFilterDrawerOpen(false)} />
+                    <div className="absolute right-0 top-0 h-full w-[85%] max-w-sm bg-white shadow-2xl animate-in slide-in-from-right duration-500 flex flex-col rounded-l-[3rem]">
+                        <div className="p-8 border-b border-cosy-brown-50 flex items-center justify-between">
+                            <div>
+                                <h4 className="text-2xl font-black text-cosy-brown-800 font-delius">Filtros</h4>
+                                <p className="text-[10px] uppercase font-black tracking-widest text-cosy-brown-300">Personalize sua busca</p>
+                            </div>
+                            <button onClick={() => setIsFilterDrawerOpen(false)} className="p-3 bg-cosy-brown-50 hover:bg-sweet-pink hover:text-white rounded-full text-cosy-brown-400 transition-all">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        <div className="flex-1 p-8">
+
+                            <div className="mb-10">
+                                <h5 className="text-[10px] font-black text-cosy-brown-300 uppercase tracking-widest mb-4">Pesquisar</h5>
+                                <SearchBar
+                                    value={searchQuery}
+                                    onChange={setSearchQuery}
+                                    onSearch={() => { }}
+                                />
+                            </div>
+
+
+                            <div className="mb-10">
+                                <h5 className="text-[10px] font-black text-cosy-brown-300 uppercase tracking-widest mb-4">Categorias</h5>
+                                <div className="grid grid-cols-2 gap-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                                    <button
+                                        onClick={() => setSelectedCategory(null)}
+                                        className={`px-4 py-3 rounded-2xl text-sm font-bold transition-all border ${!selectedCategory ? 'bg-cosy-brown-800 text-white border-cosy-brown-800 shadow-lg' : 'bg-white text-cosy-brown-400 border-cosy-brown-100 hover:border-mellow-yellow-400'}`}
+                                    >
+                                        Todas
+                                    </button>
+                                    {categories.map((cat: Category) => (
+                                        <button
+                                            key={cat.id_categoria}
+                                            onClick={() => setSelectedCategory(cat.nome)}
+                                            className={`px-4 py-3 rounded-2xl text-sm font-bold transition-all border ${selectedCategory === cat.nome ? 'bg-cosy-brown-800 text-white border-cosy-brown-800 shadow-lg' : 'bg-white text-cosy-brown-400 border-cosy-brown-100 hover:border-mellow-yellow-400'}`}
+                                        >
+                                            {cat.nome}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="mb-10">
+                                <h5 className="text-[10px] font-black text-cosy-brown-300 uppercase tracking-widest mb-4">Faixa de Preço</h5>
+                                <div className="flex flex-col gap-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                                    {priceRanges.map(range => (
+                                        <button
+                                            key={range.label}
+                                            onClick={() => setSelectedPriceRange(selectedPriceRange === range.label ? null : range.label)}
+                                            className={`px-6 py-4 rounded-2xl text-sm font-bold transition-all border text-left flex justify-between items-center ${selectedPriceRange === range.label ? 'bg-mellow-yellow-400 text-cosy-brown-800 border-mellow-yellow-400 shadow-md' : 'bg-white text-cosy-brown-400 border-cosy-brown-100'}`}
+                                        >
+                                            {range.label}
+                                            {selectedPriceRange === range.label && <div className="w-2.5 h-2.5 rounded-full bg-cosy-brown-800 animate-pulse" />}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-8 bg-mellow-yellow-50/50 border-t border-cosy-brown-50 flex gap-4">
+                            <button
+                                onClick={() => {
+                                    setSelectedCategory(null);
+                                    setSelectedPriceRange(null);
+                                    setSearchQuery('');
+                                    setIsFilterDrawerOpen(false);
+                                }}
+                                className="flex-1 py-4 text-xs font-black uppercase tracking-widest text-cosy-brown-400 hover:text-sweet-pink transition-all"
+                            >
+                                Limpar
+                            </button>
+                            <button
+                                onClick={() => setIsFilterDrawerOpen(false)}
+                                className="flex-2 px-8 py-5 bg-cosy-brown-800 text-white font-black rounded-2xl shadow-xl shadow-cosy-brown-200 uppercase tracking-widest text-xs active:scale-95"
+                            >
+                                Aplicar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+
+            <section className="container mx-auto px-5 mt-24 mb-12 opacity-60 hover:opacity-100 transition-opacity">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-16 border-t border-cosy-brown-100/50 pt-16">
+                    <div>
+                        <h2 className="text-xl font-black text-cosy-brown-700 mb-6 font-delius">Melfy</h2>
+                        <p className="text-sm text-cosy-brown-500 leading-relaxed mb-4">
+                            Toda doçura conta uma história. Conectamos você às melhores confeiteiras artesanais, garantindo sabores autênticos e ingredientes selecionados.
+                        </p>
+                    </div>
+                    <div className="md:text-right">
+                        <h2 className="text-xl font-black text-cosy-brown-700 mb-6 font-delius">Feito com Amor</h2>
+                        <p className="text-sm text-cosy-brown-500 leading-relaxed">
+                            Valorizamos o empreendedorismo regional. No Melfy, cada pedido apoia um talento local e garante um momento doce inesquecível.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </main >
     );
-    setProdutosRendered(filtrados);
-  };
+};
 
-  const handleCategoriaClick = async (nomeCat: string) => {
-     try {
-       const resp = await fetch(`/api/produtos?categoria=${encodeURIComponent(nomeCat)}`);
-       if (resp.status === 204) {
-         setProdutosRendered([]);
-         return;
-       }
-       const dataCat = await resp.json();
-       const produtosCat = Array.isArray(dataCat.result) ? dataCat.result : [];
-       setProdutosRendered(produtosCat);
-     } catch (e) {
-       console.error("Erro busca cat", e);
-     }
-  };
-
-  const openProductModal = (prod: Produto) => {
-    const idLoja = prod.id_loja;
-    const lojaRef = lojas.find(l => l.idLoja === idLoja || l.id_loja === idLoja);
-    setSelectedProduto(prod);
-    setSelectedLoja(lojaRef || null);
-    setModalOpen(true);
-  };
-
-  const adicionarNaSacola = async (qtdModal: number) => {
-    if (!selectedProduto) return;
-    try {
-      const res = await fetch(`/api/carrinho?id=${selectedProduto.id_produto}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + localStorage.getItem("tokenCliente"),
-        },
-        body: JSON.stringify({ qtd: qtdModal }),
-      });
-      if (res.ok) {
-        setModalOpen(false);
-        setShowCartAnim(true);
-        setTimeout(() => setShowCartAnim(false), 3000);
-      } else {
-        alert("Para adicionar produtos ao carrinho, faça login primeiro.");
-      }
-    } catch (e) {
-      alert("Faça login para adicionar.");
-    }
-  };
-
-  const useDraggableScroll = () => {
-    const ref = useRef<HTMLDivElement>(null);
-    let isDown = false;
-    let startX = 0;
-    let scrollLeft = 0;
-
-    const dragStart = (e: any) => {
-      isDown = true;
-      if (!ref.current) return;
-      ref.current.classList.add("active");
-      startX = (e.pageX || e.touches?.[0]?.pageX) - ref.current.offsetLeft;
-      scrollLeft = ref.current.scrollLeft;
-    };
-    const dragEnd = () => {
-      isDown = false;
-      ref.current?.classList.remove("active");
-    };
-    const dragMove = (e: any) => {
-      if (!isDown || !ref.current) return;
-      e.preventDefault();
-      const x = (e.pageX || e.touches?.[0]?.pageX) - ref.current.offsetLeft;
-      const walk = (x - startX) * 2;
-      ref.current.scrollLeft = scrollLeft - walk;
-    };
-
-    return { ref, onMouseDown: dragStart, onMouseLeave: dragEnd, onMouseUp: dragEnd, onMouseMove: dragMove, onTouchStart: dragStart, onTouchEnd: dragEnd, onTouchMove: dragMove };
-  };
-
-  const dragQueridinhos = useDraggableScroll();
-  const dragCategorias = useDraggableScroll();
-  const dragLojas = useDraggableScroll();
-
-  const handleArrowScroll = (refNode: any, dir: -1 | 1) => {
-    if (refNode.current) refNode.current.scrollBy({ left: 300 * dir, behavior: 'smooth' });
-  };
-
-  return (
-    <div className="doces-page" style={{ paddingTop: '10px' }}>
-      <div className="header-bg"></div>
-      
-      <main>
-        <SearchBar 
-          searchText={searchText} 
-          setSearchText={setSearchText} 
-          onSearch={handleSearch} 
-        />
-
-        <section className="carrossel-container">
-          <h3>Doces Queridinhos</h3>
-          <div className="carrossel">
-            <button className="arrow left" onClick={() => handleArrowScroll(dragQueridinhos.ref, -1)}>
-                <img src="/assents/img/Geral/seta esquerda.svg" alt="" />
-            </button>
-            <div className="doces" {...dragQueridinhos}>
-              {QUERIDINHOS.map((doce, i) => (
-                <div key={i} className="doce" onClick={() => handleCategoriaClick(doce.nome)}>
-                  <div className="hex-externo">
-                    <div className="hex-interno">
-                      <div className="hex-img">
-                        <img src={`/assents/img/Categorias/${doce.img}`} alt={doce.nome} style={doce.style} />
-                      </div>
-                    </div>
-                  </div>
-                  <p>{doce.nome}</p>
-                </div>
-              ))}
-            </div>
-            <button className="arrow right" onClick={() => handleArrowScroll(dragQueridinhos.ref, 1)}>
-                <img src="/assents/img/Geral/seta direita.svg" alt="" />
-            </button>
-          </div>
-        </section>
-      
-        <div className="carrossel-container">
-          <h3>Categoria</h3>
-          <div className="carrossel">
-            <button className="arrow left" onClick={() => handleArrowScroll(dragCategorias.ref, -1)}>
-                <img src="/assents/img/Geral/seta esquerda.svg" alt="" />
-            </button>
-            <div className="categorias" {...dragCategorias}>
-              {CATEGORIAS.map((cat, i) => (
-                <div key={i} className="categoria" onClick={() => handleCategoriaClick(cat.nome)}>
-                  <div className="hex-externo">
-                    <div className="hex-interno">
-                      <div className="hex-img">
-                        <img src={`/assents/img/Categorias/${cat.img}`} alt={cat.nome} style={cat.style} />
-                      </div>
-                    </div>
-                  </div>
-                  <p>{cat.nome}</p>
-                </div>
-              ))}
-            </div>
-            <button className="arrow right" onClick={() => handleArrowScroll(dragCategorias.ref, 1)}>
-                <img src="/assents/img/Geral/seta direita.svg" alt="" />
-            </button>
-          </div>
-        </div>
-      
-        <section className="lojas-proximas">
-          <div className="lojas-scroll" {...dragLojas}>
-            {[...lojas].reverse().map(loja => (
-              <div key={loja.idLoja || loja.id_loja} className="loja-card">
-                <img src={loja.pfp || loja.fotoPerfil} alt={loja.nomeLoja || loja.loja_nome || loja.nome} className="logo-loja" />
-                <div className="info-loja">
-                  <h3>{loja.nomeLoja || loja.loja_nome || loja.nome}</h3>
-                  <p>{loja.descricao || "Confeitaria artesanal"}</p>
-                  <button className="btn-loja" onClick={() => navigate(`/loja?id=${loja.idLoja || loja.id_loja}`)}>Ver loja</button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="cards-wrapper">
-          {loading ? (
-             <p style={{textAlign: 'center', width: '100%', padding: '20px'}}>Carregando doces maravilhosos...</p>
-          ) : produtosRendered.length === 0 ? (
-             <p style={{textAlign: 'center', width: '100%', padding: '20px'}}>Nenhum produto encontrado.</p>
-          ) : (
-            [...produtosRendered].reverse().map(prod => (
-              <ProdutoCard
-                key={prod.id_produto}
-                produto={prod}
-                onLojaClick={(id?: number) => navigate(`/loja?id=${id}`)}
-                onCardClick={openProductModal}
-              />
-            ))
-          )}
-        </section>
-
-        {selectedProduto && (
-          <ProdutoModal
-            isOpen={modalOpen}
-            onClose={() => setModalOpen(false)}
-            produto={selectedProduto}
-            loja={selectedLoja}
-            onAddCarrinho={adicionarNaSacola}
-          />
-        )}
-
-        {showCartAnim && selectedProduto && (
-          <div className="animacao-carrinho" style={{display: 'flex'}}>
-            <div className="animacao-conteudo">
-              <i className="fas fa-shopping-bag icone-sacola"></i>
-              <img className="img-doce-sacola" src={selectedProduto.midia?.imagens?.[0]?.path || selectedProduto.foto} alt="Doce" />
-              <p className="mensagem-sacola">Produto adicionado à sacola!</p>
-            </div>
-          </div>
-        )}
-      </main>
-    </div>
-  );
-}
+export default Doces;
