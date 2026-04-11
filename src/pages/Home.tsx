@@ -1,6 +1,5 @@
 import { useProductsController } from '../controllers/useProducts';
 import { useLojasController } from '../controllers/useLojas';
-import { useCategoriesController } from '../controllers/useCategories';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Hero from '../components/Hero';
@@ -9,18 +8,16 @@ import ProdutoCard from '../components/ProdutoCard';
 import ProdutoModal from '../components/ProdutoModal';
 import BakerCard from '../components/BakerCard';
 import HowItWorks from '../components/HowItWorks';
-import CategoryHexagon from '../components/CategoryHexagon';
 import Carousel from '../components/Carousel';
 import DocesQueridinhos from '../components/DocesQueridinhos';
 import { MOCK_QUERIDINHOS } from '../data/mockData';
-import { ArrowRight, ChevronLeft, ChevronRight, Cookie } from 'lucide-react';
-import type { Category, Baker as Loja } from '../types';
+import { ArrowRight, Cookie } from 'lucide-react';
+import type { Baker as Loja } from '../types';
 
 const Home: React.FC = () => {
     const navigate = useNavigate();
     const { products, loading: productsLoading } = useProductsController(4);
     const { lojas: bakers, loading: bakersLoading } = useLojasController(4);
-    // const { categories, loading: categoriesLoading } = useCategoriesController(); // No longer using manual category scroller here
 
     const [selectedProduct, setSelectedProduct] = React.useState<Produto | null>(null);
     const [isModalOpen, setIsModalOpen] = React.useState(false);
@@ -28,13 +25,6 @@ const Home: React.FC = () => {
     const handleCardClick = (product: Produto) => {
         setSelectedProduct(product);
         setIsModalOpen(true);
-    };
-
-    const scrollHorizontal = (id: string, distance: number) => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.scrollBy({ left: distance, behavior: 'smooth' });
-        }
     };
 
     return (

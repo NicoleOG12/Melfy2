@@ -11,6 +11,7 @@ export interface Produto {
   loja_nome?: string;
   pfp?: string;
   datahora?: string;
+  peso?: string;
 }
 
 export interface Loja {

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShoppingBag, MapPin, CreditCard, ChevronRight, Check, ArrowLeft, Copy, QrCode } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { Button, Modal } from '../components/index';
+import { Button } from '../components/index';
 import { triggerConfetti } from '../lib/confetti';
 
 const MOCK_ENDERECOS = [
