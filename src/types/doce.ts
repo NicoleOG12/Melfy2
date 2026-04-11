@@ -22,4 +22,9 @@ export interface Loja {
   pfp?: string;
   fotoPerfil?: string;
   descricao?: string;
+  cidade?: string;
+  estado?: string;
+  nota?: number;
+  avaliacoes?: number;
+  status?: string;
 }

@@ -1,32 +1,49 @@
 @import url('https://fonts.googleapis.com/css2?family=Delius&family=Nunito:wght@300;400;700;800&display=swap');
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: 'Delius', cursive;
 }
 
-body, p, span, div, a, button, input, textarea, select, label, li, td, th {
+body,
+p,
+span,
+div,
+a,
+button,
+input,
+textarea,
+select,
+label,
+li,
+td,
+th {
   font-family: 'Nunito', sans-serif;
 }
 
 :root {
-  --bg:#fff9f1;
-  --card:#fff;
-  --card-hover:#ffedb5;
-  --accent-yellow:#FFD868;
-  --accent-yellow-2:#FFC43D;
-  --accent-yellow-3:#f7b825;
-  --brown:#6B3F2A;
-  --brown-2:#4a2b1d;
-  --brown-3:#8b5035a1;
-  --brown-4:#634638;
-  --muted:#8a6f5e;
-  --success:#23cf71;
-  --success-2:#38ca7a;
-  --danger:#FF6B6B;
-  --glass:rgba(255,255,255,0.7);
-  --shadow:0 8px 20px rgba(106,72,43,0.12);
-  --radius:14px;
-  --radius-sm:10px;
+  --bg: #fff9f1;
+  --card: #fff;
+  --card-hover: #ffedb5;
+  --accent-yellow: #FFD868;
+  --accent-yellow-2: #FFC43D;
+  --accent-yellow-3: #f7b825;
+  --brown: #6B3F2A;
+  --brown-2: #4a2b1d;
+  --brown-3: #8b5035a1;
+  --brown-4: #634638;
+  --muted: #8a6f5e;
+  --success: #23cf71;
+  --success-2: #38ca7a;
+  --danger: #FF6B6B;
+  --glass: rgba(255, 255, 255, 0.7);
+  --shadow: 0 8px 20px rgba(106, 72, 43, 0.12);
+  --radius: 14px;
+  --radius-sm: 10px;
 }
 
 .search-bar {
@@ -43,11 +60,12 @@ body, p, span, div, a, button, input, textarea, select, label, li, td, th {
 .search-bar:hover .iconsearch {
   transform: translateY(-6px) scale(1.02);
 }
+
 .search-bar input {
   width: 600px;
   padding: 15px;
   border-radius: 20px;
-  border: 1px solid var(--accent-yellow); 
+  border: 1px solid var(--accent-yellow);
   background-color: white;
   color: var(--cor-cinza);
   cursor: pointer;
@@ -57,7 +75,7 @@ body, p, span, div, a, button, input, textarea, select, label, li, td, th {
 .search-bar input:focus {
   border-color: var(--accent-yellow-2);
   box-shadow: 0 0 8px rgba(255, 211, 100, 0.5);
-  outline: none; 
+  outline: none;
 }
 
 .search-bar:hover input {
@@ -83,164 +101,149 @@ body, p, span, div, a, button, input, textarea, select, label, li, td, th {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 50px 10px;
-  justify-content: center; 
-  justify-items: center; 
+  justify-content: center;
+  justify-items: center;
   padding: 40px 100px;
-  margin: 0 auto; 
+  margin: 0 auto;
   box-sizing: border-box;
 }
 
 .card {
-  width: 220px;
-  height: 320px; 
-  background: var(--card);
-  border-radius: 12px;
-  padding: 8px;
-  box-shadow: var(--shadow);
-  color: var(--brown);
-  font-family: "Nunito", sans-serif;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  transition: transform var(--transition), box-shadow var(--transition);
+  width: 250px;
+  margin: 0 auto;
+  height: 100%;
+  min-height: 365px;
+  position: relative;
+  background: #fff;
+  border-radius: 2.5rem;
+  overflow: visible;
   cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease;
 }
 
 .card:hover {
-  transform: translateY(-6px) scale(1.02);
-  box-shadow: 0 10px 25px rgba(255, 212, 100, 0.4);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
 }
 
 .border-card {
-  width: 100%;
-  height: 320px;
-  border: 2px solid var(--accent-yellow);
-  border-radius: 16px;
-  padding: 8px 0 0;
-  background-color: rgba(255, 255, 255, 0.18);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  box-sizing: border-box;
+  height: 100%;
+  flex: 1;
+  border-radius: 2.5rem;
   overflow: hidden;
+  border: 1px solid #f0f0f0;
 }
 
 .headerNovidade {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin-bottom: 0;
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
 }
 
 .logoLoja {
   width: 60px;
   height: 60px;
+  min-width: 60px;
+  min-height: 60px;
   border-radius: 50%;
-  background: #fff;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
   object-fit: cover;
-  box-shadow: var(--shadow);
-  position: absolute;
-  top: -38px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  cursor: pointer;
+  display: block;
+  transition: transform 0.3s ease;
 }
 
 .logoLoja:hover {
-  transform: translateX(-50%) scale(1.1);
-  box-shadow: var(--shadow);
+  transform: scale(1.1);
 }
 
 .imagem-produto {
   width: 100%;
-  height: 200px;
+  height: 140px;
   object-fit: cover;
-  border-radius: 12px 12px 0 0;
-  margin: -18px auto 0;
+  display: block;
 }
 
 .descricao {
-  padding: 6px 0;
-  margin-left: 16px;
+  text-align: left;
+  padding: 20px 20px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .descricao h3 {
-  font-size: 15px;
-  margin: -25px 0 2px;
-  font-weight: 700;
-  color: var(--brown);
+  text-align: left;
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #4A3728;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  width: 100%;
 }
 
 .descricao p {
-  font-size: 12px;
+  font-size: 0.875rem;
+  color: #8B735B;
+  line-height: 1.4;
   margin: 0;
-  color: var(--muted);
-}
-
-.descricao p strong {
-  font-weight: 800;
+  flex: 1;
 }
 
 .footerNovidades {
+  padding: 10px 20px 20px;
   display: flex;
-  justify-content: left;
-  gap: 8px;
-  padding: 6px 16px;
-  margin-top: -25px;
-  margin-bottom: -25px;
+  align-items: center;
+  justify-content: flex-start;
 }
 
 .preco {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 4px;
 }
 
 .icone-preco {
-  font-size: 16px;
-  color: var(--accent-yellow-2);
-  font-weight: 600;
-  transition: transform 0.2s ease;
-}
-
-.icone-preco:hover {
-  transform: scale(1.15);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #B38F00;
 }
 
 .valor {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--brown-2);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #B38F00;
 }
 
 .btn-carrinho {
   width: 100%;
-  background: linear-gradient(90deg, var(--accent-yellow), var(--accent-yellow-2));
+  padding: 16px;
+  background: #FFDD4D;
   border: none;
-  padding: 8px 0;
-  border-radius: 0 0 var(--radius) var(--radius);
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-family: "Nunito", sans-serif;
+  gap: 10px;
   font-weight: 800;
-  color: var(--brown);
-  font-size: 16px;
-  transition: background var(--transition), box-shadow var(--transition), transform 0.2s ease;
-}
-
-.btn-carrinho i {
-  font-size: 18px;
+  color: #754F1F;
+  font-size: 1rem;
+  transition: background 0.2s;
+  margin-top: auto;
+  border-radius: 0 0 2.5rem 2.5rem;
 }
 
 .btn-carrinho:hover {
-  background: linear-gradient(145deg, #ffeab4, #ffdf91);
-  box-shadow: 0 0 12px rgba(255, 200, 100, 0.4);
-  transform: scale(1.02);
+  background: #ffcf00;
 }
 
 .modal-overlay {
@@ -275,7 +278,7 @@ body, p, span, div, a, button, input, textarea, select, label, li, td, th {
   background: var(--bg);
   padding: 30px 40px;
   border-radius: 25px;
-  border: 3px solid var(--accent-yellow); 
+  border: 3px solid var(--accent-yellow);
   width: 850px;
   max-width: 95%;
   display: flex;
@@ -348,7 +351,7 @@ body, p, span, div, a, button, input, textarea, select, label, li, td, th {
 .modal-description {
   font-size: 15px;
   color: #6b5a4a;
-  margin-top: -60px;
+  margin-top: 10px;
   line-height: 1.5;
 }
 
@@ -489,10 +492,12 @@ body, p, span, div, a, button, input, textarea, select, label, li, td, th {
     transform: scale(1);
     opacity: 1;
   }
+
   60% {
     transform: translateY(30px) scale(0.7);
     opacity: 1;
   }
+
   100% {
     transform: translateY(80px) scale(0.3);
     opacity: 0;
@@ -507,4 +512,3 @@ body, p, span, div, a, button, input, textarea, select, label, li, td, th {
   text-align: center;
   max-width: 200px;
 }
-

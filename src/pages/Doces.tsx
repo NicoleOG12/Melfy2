@@ -189,8 +189,8 @@ export default function Doces() {
       
       <main>
         <SearchBar 
-          searchText={searchText} 
-          setSearchText={setSearchText} 
+          value={searchText} 
+          onChange={setSearchText} 
           onSearch={handleSearch} 
         />
 
