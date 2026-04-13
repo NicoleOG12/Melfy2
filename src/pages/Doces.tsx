@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/doces.css';
 import type { Produto, Loja } from '../types/doce';
-import SearchBar from '../components/SearchBar';
-import ProdutoCard from '../components/ProdutoCard';
-import ProdutoModal from '../components/ProdutoModal';
+import SearchBar from '../components/features/SearchBar';
+import ProdutoCard from '../components/features/ProdutoCard';
+import ProdutoModal from '../components/features/ProdutoModal';
 
 const QUERIDINHOS = [
   { nome: "Morango do Amor", img: "Morango do Amor.svg", style: { width: "38px" } },
@@ -184,21 +184,23 @@ export default function Doces() {
   };
 
   return (
-    <div className="doces-page" style={{ paddingTop: '10px' }}>
+    <div className="doces-page">
       <div className="header-bg"></div>
       
-      <main>
-        <SearchBar 
-          value={searchText} 
-          onChange={setSearchText} 
-          onSearch={handleSearch} 
-        />
+      <main className="max-w-[1200px] mx-auto px-6">
+        <div className="flex justify-center w-full pt-4 pb-8">
+          <SearchBar 
+            value={searchText} 
+            onChange={setSearchText} 
+            onSearch={handleSearch} 
+          />
+        </div>
 
         <section className="carrossel-container">
           <h3>Doces Queridinhos</h3>
           <div className="carrossel">
             <button className="arrow left" onClick={() => handleArrowScroll(dragQueridinhos.ref, -1)}>
-                <img src="/assents/img/Geral/seta esquerda.svg" alt="" />
+                <img src="/assets/img/Geral/seta esquerda.svg" alt="" />
             </button>
             <div className="doces" {...dragQueridinhos}>
               {QUERIDINHOS.map((doce, i) => (
@@ -206,7 +208,7 @@ export default function Doces() {
                   <div className="hex-externo">
                     <div className="hex-interno">
                       <div className="hex-img">
-                        <img src={`/assents/img/Categorias/${doce.img}`} alt={doce.nome} style={doce.style} />
+                        <img src={`/assets/img/Categorias/${doce.img}`} alt={doce.nome} style={doce.style} />
                       </div>
                     </div>
                   </div>
@@ -215,7 +217,7 @@ export default function Doces() {
               ))}
             </div>
             <button className="arrow right" onClick={() => handleArrowScroll(dragQueridinhos.ref, 1)}>
-                <img src="/assents/img/Geral/seta direita.svg" alt="" />
+                <img src="/assets/img/Geral/seta direita.svg" alt="" />
             </button>
           </div>
         </section>
@@ -224,7 +226,7 @@ export default function Doces() {
           <h3>Categoria</h3>
           <div className="carrossel">
             <button className="arrow left" onClick={() => handleArrowScroll(dragCategorias.ref, -1)}>
-                <img src="/assents/img/Geral/seta esquerda.svg" alt="" />
+                <img src="/assets/img/Geral/seta esquerda.svg" alt="" />
             </button>
             <div className="categorias" {...dragCategorias}>
               {CATEGORIAS.map((cat, i) => (
@@ -232,7 +234,7 @@ export default function Doces() {
                   <div className="hex-externo">
                     <div className="hex-interno">
                       <div className="hex-img">
-                        <img src={`/assents/img/Categorias/${cat.img}`} alt={cat.nome} style={cat.style} />
+                        <img src={`/assets/img/Categorias/${cat.img}`} alt={cat.nome} style={cat.style} />
                       </div>
                     </div>
                   </div>
@@ -241,7 +243,7 @@ export default function Doces() {
               ))}
             </div>
             <button className="arrow right" onClick={() => handleArrowScroll(dragCategorias.ref, 1)}>
-                <img src="/assents/img/Geral/seta direita.svg" alt="" />
+                <img src="/assets/img/Geral/seta direita.svg" alt="" />
             </button>
           </div>
         </div>

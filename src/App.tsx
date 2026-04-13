@@ -1,8 +1,9 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import CartDrawer from './components/CartDrawer';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import Header from './components/layout/Header';
+import Footer from './components/layout/Footer';
+import MiniFooter from './components/layout/MiniFooter';
+import CartDrawer from './components/features/CartDrawer';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import { ModalProvider } from './context/ModalContext';
@@ -16,18 +17,29 @@ const Pedidos = lazy(() => import('./pages/Pedidos'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const Sobre = lazy(() => import('./pages/Sobre'));
 
+// Profile Pages
+const ProfileLayout = lazy(() => import('./components/features/perfil/ProfileLayout'));
+const MeusDados = lazy(() => import('./pages/perfil/MeusDados'));
+const Enderecos = lazy(() => import('./pages/perfil/Enderecos'));
+const Pagamentos = lazy(() => import('./pages/perfil/Pagamentos'));
+const RastreioPedido = lazy(() => import('./pages/perfil/RastreioPedido'));
 
 const LayoutWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
-  const hideLayout = ['/login', '/cadastro'].includes(location.pathname);
+  const isProfileRoute = location.pathname.startsWith('/perfil') || location.pathname.startsWith('/pedidos') || location.pathname.startsWith('/rastreio');
+  const hideLayout = ['/login', '/cadastro', '/checkout'].includes(location.pathname);
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-[#FFF9E6]">
       {!hideLayout && <Header />}
-      <main className="flex-1 pt-24 lg:pt-28">
+      <main className={`flex-1 ${
+        ['/login', '/cadastro'].includes(location.pathname) 
+          ? 'h-screen overflow-hidden' 
+          : hideLayout ? '' : 'pt-[84px]'
+      }`}>
         {children}
       </main>
-      {!hideLayout && <Footer />}
+      {!hideLayout && (isProfileRoute ? <MiniFooter /> : <Footer />)}
       {!hideLayout && <CartDrawer />}
     </div>
   );
@@ -55,6 +67,15 @@ function App() {
                   <Route element={<ProtectedRoute allowedRoles={['cliente']} />}>
                     <Route path="/pedidos" element={<Pedidos />} />
                     <Route path="/checkout" element={<Checkout />} />
+                    
+                    {/* Perfil Routes */}
+                    <Route path="/perfil" element={<ProfileLayout />}>
+                      <Route index element={<Navigate to="/perfil/dados" replace />} />
+                      <Route path="dados" element={<MeusDados />} />
+                      <Route path="enderecos" element={<Enderecos />} />
+                      <Route path="pagamentos" element={<Pagamentos />} />
+                    </Route>
+                    <Route path="/rastreio/:id" element={<RastreioPedido />} />
                   </Route>
 
                   <Route path="/sobre" element={<Sobre />} />

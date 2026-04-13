@@ -19,7 +19,7 @@ body::before {
 
 .body1 {
   font-family: "Nunito", sans-serif;
-  background-image: url(../../assents/img/Geral/wallpaper.jpg);
+  background-image: url(../../assets/img/Geral/wallpaper.jpg);
   background-position: center;
   height: 100vh;
   width: 100%;
@@ -44,7 +44,7 @@ body::before {
 }
 
 main {
-    padding-top: 35px;
+    /* Padding removed to allow App.tsx to control layout spacing dynamically */
 }
 
 .melfy-header {

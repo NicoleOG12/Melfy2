@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, AlertTriangle, Info, CheckCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useModal } from '../../context/ModalContext';
-import Button from '../Button';
+import Button from './Button';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 

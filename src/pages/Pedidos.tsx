@@ -39,14 +39,13 @@ const HISTORICO = [
     { id: 'MFY-2024-029', loja: 'Dama', produto: 'Pavê de Chocolates', data: '04/04/2025', total: 'R$ 16,00', qtd: 1 },
 ];
 
-// Passos do progresso do pedido
 const STEPS = ['Pedido recebido', 'Em preparo', 'Saiu para entrega', 'Entregue'];
 
 const Pedidos: React.FC = () => {
     const [tab, setTab] = useState<'ativos' | 'historico'>('ativos');
 
     return (
-        <main className="min-h-screen bg-[#FFF9F1] pb-20 pt-24 font-sans">
+        <div className="animate-in fade-in duration-700 pt-10 pb-20 max-w-[1200px] mx-auto px-5 font-sans min-h-screen">
             <div className="container mx-auto px-5 max-w-2xl">
                 <h1 className="text-3xl font-black text-[#4A2014] font-delius mb-8">Meus Pedidos</h1>
 
@@ -178,7 +177,7 @@ const Pedidos: React.FC = () => {
                     </div>
                 )}
             </div>
-        </main>
+        </div>
     );
 };
 

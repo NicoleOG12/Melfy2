@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-/* Tailwind CSS v4 @theme block (might cause false positive warnings in some IDEs) */
+/* Tailwind CSS v4 @theme block */
 @theme {
   --color-mellow-yellow-100: #FFF9E6;
   --color-mellow-yellow-200: #FFF0B3;
@@ -31,43 +31,32 @@
   --animate-pulse-slow: pulse 3s ease-in-out infinite;
   --animate-wiggle: wiggle 1s ease-in-out infinite;
   --animate-bounce-slow: bounce-slow 2s infinite;
+  --animate-in: enter 0.5s ease-out forwards;
+  --animate-fade-in: fade-in 0.5s ease-out forwards;
 
   @keyframes float {
-
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-
-    50% {
-      transform: translateY(-20px);
-    }
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
   }
 
   @keyframes bounce-slow {
-
-    0%,
-    100% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-
-    50% {
-      transform: translateY(-15px);
-      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
+    0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+    50% { transform: translateY(-15px); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
   }
 
   @keyframes wiggle {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
 
-    0%,
-    100% {
-      transform: rotate(-3deg);
-    }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-    50% {
-      transform: rotate(3deg);
-    }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
 
@@ -83,16 +72,9 @@ body {
 }
 
 @layer base {
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-delius);
   }
-
   button {
     cursor: pointer;
   }
@@ -102,16 +84,13 @@ body {
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
-
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: var(--color-mellow-yellow-200);
   border-radius: 10px;
 }
-
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--color-mellow-yellow-400);
 }
@@ -121,7 +100,6 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--color-mellow-yellow-200) transparent;
 }
-
 
 /* Hide scrollbar for elements using scrollbar-hide */
 .scrollbar-hide::-webkit-scrollbar { display: none; }

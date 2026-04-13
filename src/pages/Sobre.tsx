@@ -128,7 +128,7 @@ const Sobre: React.FC = () => {
         <main className="min-h-screen bg-[#fefdf9]">
             {/* Hero Section */}
             <section
-                className="relative py-32 text-center text-white bg-cover bg-center"
+                className="relative py-32 md:py-48 text-center text-white bg-cover bg-center mt-[-84px]"
                 style={{
                     backgroundImage: "linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80')"
                 }}

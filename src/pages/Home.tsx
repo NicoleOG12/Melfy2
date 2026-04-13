@@ -2,14 +2,14 @@ import { useProductsController } from '../controllers/useProducts';
 import { useLojasController } from '../controllers/useLojas';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Hero from '../components/Hero';
+import Hero from '../components/features/Hero';
 import type { Produto } from '../types/doce';
-import ProdutoCard from '../components/ProdutoCard';
-import ProdutoModal from '../components/ProdutoModal';
-import BakerCard from '../components/BakerCard';
-import HowItWorks from '../components/HowItWorks';
-import Carousel from '../components/Carousel';
-import DocesQueridinhos from '../components/DocesQueridinhos';
+import ProdutoCard from '../components/features/ProdutoCard';
+import ProdutoModal from '../components/features/ProdutoModal';
+import BakerCard from '../components/features/BakerCard';
+import HowItWorks from '../components/features/HowItWorks';
+import Carousel from '../components/ui/Carousel';
+import DocesQueridinhos from '../components/features/DocesQueridinhos';
 import { MOCK_QUERIDINHOS } from '../data/mockData';
 import { ArrowRight, Cookie } from 'lucide-react';
 import type { Baker as Loja } from '../types';
@@ -107,7 +107,7 @@ const Home: React.FC = () => {
                             showArrows
                             showDots
                         >
-                            {bakers.map((baker: Loja) => (
+                            {bakers.slice(0, 3).map((baker: Loja) => (
                                 <BakerCard key={(baker.id_loja || baker.idLoja) as string} baker={baker} />
                             ))}
                         </Carousel>
