@@ -11,6 +11,15 @@ interface Cartao {
     principal?: boolean;
 }
 
+interface CartaoForm {
+    bandeira: 'Visa' | 'Mastercard' | 'Elo';
+    numero: string;
+    titular: string;
+    validade: string;
+    cvv: string;
+}
+
+
 const MOCK_CARTOES: Cartao[] = [
     { id: 1, bandeira: 'Visa', final: '4242', titular: 'Ana Cliente', validade: '12/27', principal: true },
 ];
@@ -22,8 +31,8 @@ const BANDEIRA_COLOR: Record<string, string> = {
     Pix: 'from-teal-400 to-teal-600',
 };
 
-const EMPTY_FORM = { 
-    bandeira: 'Visa' as const, 
+const EMPTY_FORM: CartaoForm = { 
+    bandeira: 'Visa', 
     numero: '', 
     titular: '', 
     validade: '', 
@@ -33,7 +42,7 @@ const EMPTY_FORM = {
 const Pagamentos: React.FC = () => {
     const [cartoes, setCartoes] = useState<Cartao[]>(MOCK_CARTOES);
     const [showModal, setShowModal] = useState(false);
-    const [form, setForm] = useState(EMPTY_FORM);
+    const [form, setForm] = useState<CartaoForm>(EMPTY_FORM);
 
     const setField = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
         setForm(prev => ({ ...prev, [field]: e.target.value }));
